@@ -1,0 +1,4 @@
+interface:
+  display_name: "Build Character Bodies"
+  short_description: "Build Character Bodies for Battle City"
+  default_prompt: "Use $battle-city-body to prepare the next Battle City body variant for review."
