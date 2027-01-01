@@ -132,7 +132,7 @@ What the four resources override today (first-pass values, yours to tune):
 | --- | --- | --- |
 | `anime_skin.tres` | `(0.86, 0.60, 0.58)` warm | `rim_strength` 0.2 |
 | `anime_face.tres` | `(0.86, 0.60, 0.58)` warm | face map on, `rim_strength` 0 |
-| `anime_hair.tres` | `(0.55, 0.56, 0.78)` cool | hair highlight on, `rim_strength` 0.3, `shadow_push` 0.25 |
+| `anime_hair.tres` | `(0.55, 0.56, 0.78)` cool | hair highlight on, `rim_strength` 0.3, `shadow_push` 0.1 |
 | `anime_cloth.tres` | `(0.58, 0.62, 0.84)` cool | `lit_threshold` 0.1, `rim_strength` 0.25 |
 
 Notes on behaviour:
@@ -160,7 +160,10 @@ surfaces closer than the push — the head — lose it. Nothing else changes:
 the face map, the face's other shadows and every other caster stay active,
 and there is no extra shadow pass.
 
-- `anime_hair.tres` sets 0.25 m, about the depth of a head. Lower it until
+- `anime_hair.tres` sets 0.1 m. On character A, lit from the front quarter,
+  that clears the fringe's shadow from the face and keeps the hair's shadow
+  on the shoulder; 0.25 m also cleared the face but took the shadow off the
+  collar and shoulder. Lower it until
   the streak returns, then add a little; a smaller push keeps more of the
   hair's shadow on the neck and shoulders.
 - It applies to the sun only (directional lights). Omni and spot lights are
@@ -183,11 +186,18 @@ Skin tone, hair colour and accent colour (systems.md §3.1,
   alpha 0 on everything that keeps its painted colour.
 - `tint` is white until `CharacterAppearance` exists (#122); until then the
   glTF base colour is what shows.
+- Tints are per character. Every character built from the same model shares
+  its textures and its shader, and gets its own copy of the material
+  parameters the first time code tints it (`AnimeMaterials.SetTint`), so two
+  characters from one model can wear different colours.
+- One tint per material. Separate colours inside one material (iris and brows
+  on the face) are not supported yet.
 
 ## 5. What the engine sets
 
 `AnimeMaterials` sets `albedo`, `albedo_texture`, `masks_texture` and
-`face_shadow_texture` on each derived copy. Two instance uniforms,
+`face_shadow_texture` on each derived copy, shared by every character built
+from that model, and `tint` on a per-character copy (§4). Two instance uniforms,
 `head_forward` and `head_right` (world space), let the face map and the hair
 band follow the head; left at zero the shader uses the mesh's own −Z and +X,
 which is the body's facing in the rig contract. Driving them from the `Head`

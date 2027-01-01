@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using BattleCity.Characters;
+using BattleCity.Rendering;
 using Godot;
 
 namespace BattleCity.Diagnostics;
@@ -56,7 +57,36 @@ public partial class CharacterTestScene : Node3D
             Character.Disk is { IsLoaded: true }
                 ? $"duel disk loaded, markers {string.Join(", ", Character.Disk.MarkerNames)}"
                 : "duel disk prop not delivered");
+        CheckTintIsolation();
         _startPosition = Character.GlobalPosition;
+    }
+
+    /// <summary>Two actors built from one model: a tint on one must not reach the other (#105 review).</summary>
+    private void CheckTintIsolation()
+    {
+        var mesh = new SphereMesh { Material = new StandardMaterial3D { ResourceName = "anime_cloth_test" } };
+        var actors = new Node3D[2];
+        var instances = new MeshInstance3D[2];
+        for (int i = 0; i < 2; i++)
+        {
+            actors[i] = new Node3D();
+            instances[i] = new MeshInstance3D { Mesh = mesh, Visible = false };
+            actors[i].AddChild(instances[i]);
+            AddChild(actors[i]);
+            AnimeMaterials.Apply(actors[i]);
+        }
+
+        var shared = instances[1].GetSurfaceOverrideMaterial(0) as ShaderMaterial;
+        Check(shared is not null && shared == instances[0].GetSurfaceOverrideMaterial(0), "two actors from one model share a derived anime material");
+        var red = new Color(1f, 0f, 0f);
+        int tinted = AnimeMaterials.SetTint(actors[0], AnimeSurface.Cloth, red);
+        var own = instances[0].GetSurfaceOverrideMaterial(0) as ShaderMaterial;
+        Check(tinted == 1 && own is not null && own.GetShaderParameter(AnimeParameters.Tint).AsColor() == red, "SetTint tints the actor it is given");
+        Check(instances[1].GetSurfaceOverrideMaterial(0) == shared && shared?.GetShaderParameter(AnimeParameters.Tint).AsColor() != red,
+            "the other actor keeps the shared material, untinted");
+        Check(own is not null && own != shared && own.Shader == shared?.Shader, "the tinted copy is the actor's own and keeps the shared shader");
+        AnimeMaterials.SetTint(actors[0], AnimeSurface.Cloth, Colors.Blue);
+        Check(instances[0].GetSurfaceOverrideMaterial(0) == own, "a second tint reuses the actor's copy");
     }
 
     public override void _PhysicsProcess(double delta)

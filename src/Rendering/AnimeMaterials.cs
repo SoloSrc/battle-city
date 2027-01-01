@@ -22,13 +22,17 @@ public enum AnimeSurface
 /// material, carrying its colour and albedo texture plus the artist's sidecar
 /// textures (<c>&lt;material&gt;_masks.png</c>, <c>&lt;material&gt;_faceshadow.png</c>)
 /// when they sit next to the model file; every other parameter stays on the
-/// shared resource. The contract for the artist is shaders/anime-character-spec.md.
+/// shared resource. Derived materials are shared between actors: per-actor values
+/// go through <see cref="SetTint"/> or <see cref="Own"/>. The contract for the artist is shaders/anime-character-spec.md.
 /// </summary>
 public static class AnimeMaterials
 {
     public const string Prefix = "anime_";
     public const string MasksSuffix = "_masks.png";
     public const string FaceShadowSuffix = "_faceshadow.png";
+
+    private static readonly StringName _kindMeta = "anime_surface";
+    private static readonly StringName _ownedMeta = "anime_actor_copy";
 
     private static readonly Dictionary<AnimeSurface, ShaderMaterial?> _bases = new();
     private static readonly Dictionary<(Material Source, AnimeSurface Kind, string Directory), ShaderMaterial> _derived = new();
@@ -174,8 +178,68 @@ public static class AnimeMaterials
 
         SetSidecar(material, AnimeParameters.MasksTexture, directory, source.ResourceName + MasksSuffix);
         SetSidecar(material, AnimeParameters.FaceShadowTexture, directory, source.ResourceName + FaceShadowSuffix);
+        material.SetMeta(_kindMeta, (int)kind);
         _derived[key] = material;
         return material;
+    }
+
+    /// <summary>
+    /// Sets the appearance tint of every <paramref name="kind"/> surface under
+    /// <paramref name="root"/> and returns how many surfaces took it. See <see cref="Own"/>.
+    /// </summary>
+    public static int SetTint(Node root, AnimeSurface kind, Color tint)
+    {
+        List<ShaderMaterial> materials = Own(root, kind);
+        foreach (ShaderMaterial material in materials)
+        {
+            material.SetShaderParameter(AnimeParameters.Tint, tint);
+        }
+
+        return materials.Count;
+    }
+
+    /// <summary>
+    /// The materials of every <paramref name="kind"/> surface under <paramref name="root"/>,
+    /// one entry per surface, as copies that belong to this actor alone. Derived materials
+    /// are shared by every actor built from the same model, so anything that differs per
+    /// actor (the appearance tint) must be set on these and never on what
+    /// <see cref="Derive"/> returns. The first call swaps each shared material for a copy;
+    /// the copy keeps the same shader and textures, so only the parameter block is new.
+    /// </summary>
+    public static List<ShaderMaterial> Own(Node root, AnimeSurface kind)
+    {
+        var owned = new List<ShaderMaterial>();
+        var copies = new Dictionary<ShaderMaterial, ShaderMaterial>();
+        foreach (MeshInstance3D instance in Meshes(root))
+        {
+            int count = instance.Mesh?.GetSurfaceCount() ?? 0;
+            for (int surface = 0; surface < count; surface++)
+            {
+                if (instance.GetSurfaceOverrideMaterial(surface) is not ShaderMaterial material
+                    || !material.HasMeta(_kindMeta)
+                    || material.GetMeta(_kindMeta).AsInt32() != (int)kind)
+                {
+                    continue;
+                }
+
+                if (!material.HasMeta(_ownedMeta))
+                {
+                    if (!copies.TryGetValue(material, out ShaderMaterial? copy))
+                    {
+                        copy = (ShaderMaterial)material.Duplicate();
+                        copy.SetMeta(_ownedMeta, true);
+                        copies[material] = copy;
+                    }
+
+                    material = copy;
+                    instance.SetSurfaceOverrideMaterial(surface, material);
+                }
+
+                owned.Add(material);
+            }
+        }
+
+        return owned;
     }
 
     private static void SetSidecar(ShaderMaterial material, string parameter, string directory, string file)
