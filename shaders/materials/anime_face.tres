@@ -1,7 +1,7 @@
 [gd_resource type="ShaderMaterial" load_steps=3 format=3 uid="uid://c0animeface0001"]
 
 [ext_resource type="Shader" path="res://shaders/anime_character.gdshader" id="1_anime"]
-[ext_resource type="Material" path="res://shaders/materials/outline.tres" id="2_outline"]
+[ext_resource type="Material" path="res://shaders/materials/outline_face.tres" id="2_outline"]
 
 [resource]
 resource_name = "anime_face"

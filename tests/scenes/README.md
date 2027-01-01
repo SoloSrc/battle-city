@@ -290,6 +290,17 @@ frames one of them; the capture also writes `lookdev_character_render.png`,
 which has no concept to sit beside. Add `--toon` after `--capture <dir>` to
 keep the greybox toon material for a before/after pair.
 
+Outline cost (#106), windowed, about 40 seconds:
+
+```bash
+godot --path . res://tests/scenes/LookDev.tscn --disable-vsync -- --outline-cost
+```
+
+For each of the three cameras it prints the average GPU and CPU render time,
+draw calls and primitives with the outline pass and without it (five
+alternating runs of 100 frames each, at 1920 x 1080), and the difference.
+Lines start with `LookDev outline cost:`.
+
 ## AnimeShaderPreview.tscn (issue #105)
 
 Four spheres, one per surface kind of the anime character shader — skin,
@@ -306,5 +317,7 @@ godot --path . res://tests/scenes/AnimeShaderPreview.tscn --resolution 1200x400 
 110 with -110 to see the face map mirror. `--fringe` adds a hair cap over
 the skin sphere and a floor, the case of a fringe shadowing the face;
 `--shadow-push 0` with it shows the streak that the hair material's
-`shadow_push` removes. Not run in CI: headless draws
-nothing.
+`shadow_push` removes. `--lines` paints three stand-in inner lines on the cloth
+sphere and `--distance <metres>` moves the camera (default 6.5), both for
+the outline pass (#106): the outline should look the same weight at 3 and
+at 14. Not run in CI: headless draws nothing.

@@ -1,0 +1,9 @@
+[gd_resource type="ShaderMaterial" load_steps=2 format=3 uid="uid://c0outlineface0001"]
+
+[ext_resource type="Shader" path="res://shaders/outline.gdshader" id="1_outline"]
+
+[resource]
+resource_name = "outline_face"
+shader = ExtResource("1_outline")
+shader_parameter/outline_color = Color(0.36, 0.19, 0.17, 1)
+shader_parameter/width_px = 1.5

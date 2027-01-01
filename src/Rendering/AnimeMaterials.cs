@@ -20,7 +20,8 @@ public enum AnimeSurface
 /// <c>anime_skin*</c>, <c>anime_face*</c>, <c>anime_hair*</c> or
 /// <c>anime_cloth*</c>. One <see cref="ShaderMaterial"/> is derived per source
 /// material, carrying its colour and albedo texture plus the artist's sidecar
-/// textures (<c>&lt;material&gt;_masks.png</c>, <c>&lt;material&gt;_faceshadow.png</c>)
+/// textures (<c>&lt;material&gt;_masks.png</c>, <c>&lt;material&gt;_faceshadow.png</c>,
+/// <c>&lt;material&gt;_lines.png</c>)
 /// when they sit next to the model file; every other parameter stays on the
 /// shared resource. Derived materials are shared between actors: per-actor values
 /// go through <see cref="SetTint"/> or <see cref="Own"/>. The contract for the artist is shaders/anime-character-spec.md.
@@ -30,6 +31,7 @@ public static class AnimeMaterials
     public const string Prefix = "anime_";
     public const string MasksSuffix = "_masks.png";
     public const string FaceShadowSuffix = "_faceshadow.png";
+    public const string LinesSuffix = "_lines.png";
 
     private static readonly StringName _kindMeta = "anime_surface";
     private static readonly StringName _ownedMeta = "anime_actor_copy";
@@ -178,6 +180,7 @@ public static class AnimeMaterials
 
         SetSidecar(material, AnimeParameters.MasksTexture, directory, source.ResourceName + MasksSuffix);
         SetSidecar(material, AnimeParameters.FaceShadowTexture, directory, source.ResourceName + FaceShadowSuffix);
+        SetSidecar(material, AnimeParameters.LinesTexture, directory, source.ResourceName + LinesSuffix);
         material.SetMeta(_kindMeta, (int)kind);
         _derived[key] = material;
         return material;
@@ -284,6 +287,7 @@ public static class AnimeParameters
     public const string Tint = "tint";
     public const string MasksTexture = "masks_texture";
     public const string FaceShadowTexture = "face_shadow_texture";
+    public const string LinesTexture = "lines_texture";
     public const string HeadForward = "head_forward";
     public const string HeadRight = "head_right";
     public const string ShadowPush = "shadow_push";
