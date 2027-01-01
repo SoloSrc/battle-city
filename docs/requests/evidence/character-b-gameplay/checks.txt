@@ -1,0 +1,49 @@
+--- BodyBPlayerTest ---
+PlayerTest PASS: travelled 12.84 m toward −Z through kerb, step and ramp
+PlayerTest PASS: climbed to y = 1.45 m (kerb 0.15 + step 0.30 + ramp 1.0)
+PlayerTest PASS: peak speed 4.50 m/s (run above 60 % deflection)
+PlayerTest PASS: 0 airborne frames (slope and step snapping)
+PlayerTest PASS: largest single-frame drop 0.007 m (no jitter)
+PlayerTest PASS: stayed on the course line, x = 0.00
+PlayerTest PASS: interact used the test interactable (prompt 'Read')
+PlayerTest summary: 7 pass, 0 fail
+--- PlayerTest ---
+PlayerTest PASS: travelled 12.84 m toward −Z through kerb, step and ramp
+PlayerTest PASS: climbed to y = 1.45 m (kerb 0.15 + step 0.30 + ramp 1.0)
+PlayerTest PASS: peak speed 4.50 m/s (run above 60 % deflection)
+PlayerTest PASS: 0 airborne frames (slope and step snapping)
+PlayerTest PASS: largest single-frame drop 0.007 m (no jitter)
+PlayerTest PASS: stayed on the course line, x = 0.00
+PlayerTest PASS: interact used the test interactable (prompt 'Read')
+PlayerTest summary: 7 pass, 0 fail
+--- CharacterTest ---
+CharacterTest PASS: duel disk loaded, markers bay_1, bay_2, bay_3, bay_4, bay_5, banished, deck, graveyard
+CharacterTest PASS: state after DuelReady travel: DuelReady
+CharacterTest summary: 11 pass, 0 fail
+--- DistrictTest ---
+DistrictTest PASS: Mara and the Arcade Owner are locked before their flags (frame 78)
+DistrictTest PASS: Mara unlocked, Arcade Owner still locked (frame 1809)
+DistrictTest summary: 68 pass, 0 fail (2593 frames)
+--- DuelStagingTest ---
+DuelStagingTest INFO: deck, graveyard and banished anchors on the disk markers
+DuelStagingTest PASS: every card view starts on the anchor its state says (deck, opening hands)
+DuelStagingTest PASS: player in a duel state (Lose)
+DuelStagingTest summary: 58 pass, 0 fail
+--- BDistrict ---
+DistrictTest PASS: Mara and the Arcade Owner are locked before their flags (frame 78)
+DistrictTest PASS: Mara unlocked, Arcade Owner still locked (frame 1809)
+DistrictTest summary: 68 pass, 0 fail (2593 frames)
+--- mara ---
+MARA res://assets/characters/body/BodyB.tscn b bones 53 Player res://assets/characters/body/char_a_body.glb
+HEAD anime_skin_b 1.5 px 0.0032 to 0.008 res://assets/characters/body/char_b_body_skin.png
+HEAD anime_face_b 1.5 px 0.0032 to 0.008 res://assets/characters/body/char_b_body_face.png
+DISK (-0.032699, 0.119269, 0.050307)
+STATE 0 0
+Encounter: d2 spotted the player; camera reveals the duelist
+STATE 1 1
+Encounter: d2 walks a navmesh path of 3 points to the stand point of site 'mara'; player to (97.5, 0, 68)
+STATE 2 86
+STATE 3 293
+STATE 4 316
+Encounter: duel against d2 (warrior_toolbox, Mara) started, seed 12923355070828475994
+ENCOUNTER OK

@@ -1,0 +1,9 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://tests/scenes/PlayerTest.tscn" id="1_course"]
+
+[node name="BodyBPlayerTest" instance=ExtResource("1_course")]
+
+[node name="Player" parent="." index="5"]
+BodyPath = "res://assets/characters/body/BodyB.tscn"
+BodyType = "b"

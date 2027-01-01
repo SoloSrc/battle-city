@@ -56,7 +56,8 @@ class Scene:
     def door(self,name,pos,target,spawn,ret,yaw=0):
         self.instance(name,'res://scenes/world/Door.tscn',pos,yaw,'TargetScene = "%s"\nTargetSpawn = "%s"\nReturnSpawn = "%s"'%(target,spawn,ret))
     def npc(self,name,pos,ident,duelist=False,yaw=180,locked=False):
-        self.instance(name,'res://scenes/world/%s.tscn'%('Duelist' if duelist else 'TalkNpc'),pos,yaw)
+        appearance = 'BodyPath = "res://assets/characters/body/BodyB.tscn"\nBodyType = "b"' if duelist and ident == 'd2' else ''
+        self.instance(name,'res://scenes/world/%s.tscn'%('Duelist' if duelist else 'TalkNpc'),pos,yaw,props=appearance)
         self.node('Marker' if duelist else 'Talk',parent=name,extra=' index="5"',props=('%s = "%s"'%('DuelistId' if duelist else 'DialogueId',ident))+ ('\nRequiredFlag = "defeated:%s"' % ('d1' if ident=='d2' else 'd2') if locked else ''))
         if duelist:
             display,line = {

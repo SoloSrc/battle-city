@@ -1,0 +1,20 @@
+{
+  "vertices": 203255,
+  "triangles": 406506,
+  "intersections": 0,
+  "height_mm": 1700.0,
+  "inside": {
+    "LeftUpperArm": 34.55,
+    "LeftLowerArm": 25.74,
+    "LeftHand": 17.85,
+    "LeftUpperLeg": 53.8,
+    "LeftLowerLeg": 44.51,
+    "LeftFoot": 36.28,
+    "RightUpperArm": 34.51,
+    "RightLowerArm": 26.32,
+    "RightHand": 18.71,
+    "RightUpperLeg": 53.74,
+    "RightLowerLeg": 44.39,
+    "RightFoot": 36.35
+  }
+}

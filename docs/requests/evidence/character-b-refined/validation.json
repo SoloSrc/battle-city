@@ -1,0 +1,40 @@
+{
+  "blend": {
+    "triangles": {
+      "Body": 3762,
+      "Head": 1478,
+      "Hair": 2238,
+      "Outfit": 4466
+    },
+    "total": 11944,
+    "main": {
+      "coverage": 0.4261759647456917,
+      "overlap_pairs": 0,
+      "zero_area": 0
+    },
+    "face": {
+      "coverage": 0.4387960616795874,
+      "overlap_pairs": 0,
+      "zero_area": 0
+    }
+  },
+  "glb": {
+    "triangles": {
+      "Body": 3762,
+      "Hair": 2238,
+      "Head": 1478,
+      "Outfit": 4466
+    },
+    "total": 11944,
+    "main": {
+      "coverage": 0.42617597394139983,
+      "overlap_pairs": 0,
+      "zero_area": 0
+    },
+    "face": {
+      "coverage": 0.43879606181433983,
+      "overlap_pairs": 0,
+      "zero_area": 0
+    }
+  }
+}

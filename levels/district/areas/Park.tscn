@@ -118,7 +118,8 @@ DuelistId = "d2"
 [node name="Mara" parent="." instance=ExtResource("5")]
 position = Vector3(94, 0, 71)
 rotation = Vector3(0, 3.141593, 0)
-
+BodyPath = "res://assets/characters/body/BodyB.tscn"
+BodyType = "b"
 
 [node name="Marker" parent="Mara" index="5"]
 DuelistId = "d2"

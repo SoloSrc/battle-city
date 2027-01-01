@@ -1,0 +1,4 @@
+# Private Meshy inputs and job metadata stay local.
+/candidate-*/
+/wardrobe/hair-*/
+/wardrobe/outfit-*/
