@@ -10,15 +10,16 @@ values and a fallback when a material does not override them.
 | File | What it is | Used by |
 | --- | --- | --- |
 | `toon.gdshader` | Cel shading: 3-band ramp, tinted shadow, light-side rim, small cel highlight | every `toon_*` material |
-| `outline.gdshader` | Inverted-hull contour, second pass of the toon material | `materials/toon.tres` `next_pass` |
+| `outline.gdshader` | Inverted-hull contour at a steady weight in pixels, second pass of the toon and anime materials | `next_pass` of `toon.tres` and `anime_*.tres` |
 | `hologram.gdshader` | Floating card: readable face, emissive edge, scanlines, flicker, hover bob, materialise / dissolve | duel card anchors |
 | `debug_grid.gdshader` | World-space metre grid for the diagnostic scenes | `tests/scenes/*` |
 | `anime_character.gdshader` | Characters: two-step ramp, face shadow map, hair highlight band, masked rim | every `anime_*` material |
 | `materials/toon.tres` | The shared toon material (`next_pass` = `outline.tres`) | `ToonMaterials.Apply` |
-| `materials/outline.tres` | The shared outline pass | via `toon.tres` |
+| `materials/outline.tres` | The outline of the toon material | via `toon.tres` |
+| `materials/outline_skin.tres`, `outline_face.tres`, `outline_hair.tres`, `outline_cloth.tres` | The outline of each character surface kind: its own colour and weight | via the matching `anime_*.tres` |
 | `materials/hologram_player.tres` | Hologram with the player edge colour `#79D8FF` | `HologramCards.Create(Player, …)` |
 | `materials/hologram_opponent.tres` | Hologram with the opponent edge colour `#FFA18B` | `HologramCards.Create(Opponent, …)` |
-| `materials/anime_skin.tres`, `anime_face.tres`, `anime_hair.tres`, `anime_cloth.tres` | The four surface kinds of the character shader (`next_pass` = `outline.tres`) | `AnimeMaterials.Apply`, by glTF material name |
+| `materials/anime_skin.tres`, `anime_face.tres`, `anime_hair.tres`, `anime_cloth.tres` | The four surface kinds of the character shader (`next_pass` = the matching `outline_*.tres`) | `AnimeMaterials.Apply`, by glTF material name |
 
 ## How the toon material reaches meshes
 
@@ -66,9 +67,23 @@ the darkest band through `ATTENUATION`.
 | Uniform | Default | Meaning |
 | --- | --- | --- |
 | `outline_color` | `#293344` | direction.md "outline / dark fabric". |
-| `outline_width` | 0.015 m | Thickness at `reference_distance`; ≈ 2 px at 1080p from the 12 m overworld camera. |
-| `distance_scale` | 0.8 | 0 = constant metres (thinner far away), 1 = constant pixels (grows with distance). |
-| `reference_distance` | 12 m | Distance at which `outline_width` applies unscaled. |
+| `width_px` | 2.0 | Line weight in pixels of a 1080-pixel-high picture. It scales with the window, and does not change with camera distance between the two limits below. |
+| `min_width` | 0.004 m | Thinnest the line may be in metres. Closer than the distance where `width_px` equals this, the line grows on screen with the object. |
+| `max_width` | 0.03 m | Fattest the line may be in metres. Farther than the distance where `width_px` equals this, the line thins. |
+| `depth_push` | 0 m | Moves the hull away from the camera. The silhouette line stays; lines inside the shape (between hair clumps) hide. |
+
+Each material kind has its own outline resource, so colour and weight are
+per material: `outline.tres` for the toon material, `outline_skin.tres`,
+`outline_face.tres`, `outline_hair.tres` and `outline_cloth.tres` for the
+character surfaces (values in `anime-character-spec.md` §3.2). With a 35°
+camera, 2 px is 0.004 m at 3.4 m and 0.03 m at 26 m, so the weight is steady
+across the duel and overworld cameras.
+
+Cost (#106), `LookDev.tscn -- --outline-cost` at 1920 x 1080 on an RTX 3070:
+under 0.03 ms of GPU time from each of the three cameras, which is within the
+noise of the measurement; 18 to 27 more draw calls and about twice the
+triangles. The director confirmed these numbers with a run of their own on
+the same machine and waived the Mac measurement (2027-01-01).
 
 The outline pass does not cast shadows (since #105): the hull is a contour,
 and its back faces in the shadow map made every shadow slightly fatter.

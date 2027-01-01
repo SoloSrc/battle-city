@@ -44,8 +44,10 @@ takes `assets/characters/body/anime_face_a_masks.png` and
 the same UV layout as the albedo. A missing file means "white", which is the
 neutral value of every channel below.
 
-In the Godot import dock, set both sidecar textures to **Compress: Lossless**
-and leave **Normal Map** off. They are data: do not mark them as colour
+In the Godot import dock, set every sidecar texture to **Compress: Lossless**,
+leave **Normal Map** off, keep **Mipmaps** on and turn **Fix Alpha Border**
+off: the masks texture carries data in RGB where alpha is 0, and that option
+overwrites it. They are data: do not mark them as colour
 textures anywhere in Blender either (Non-Color).
 
 ### 2.1 Masks texture (RGBA, 8 bit)
@@ -94,6 +96,19 @@ Until the engine drives the head axes from the `Head` bone (§5), "ahead" is
 the body's facing direction, so the map is correct for a head that looks
 where the body faces.
 
+### 2.3 Lines texture (greyscale, 8 bit, optional)
+
+Inner lines the hull cannot draw: seams, folds, the line of the jaw, the
+nose. File `<material>_lines.png`, same UVs as the albedo.
+
+- One channel (R is read). **White is line, black is no line**; grey is a
+  soft edge. A missing file means no lines.
+- A line takes the material's `line_color` (default `#293344`) and ignores
+  light, shade, rim and highlight, like the outline.
+- Painted lines are in the texture, so unlike the outline they grow and
+  shrink with the camera. Paint them about as wide as the outline looks at
+  the duel camera.
+
 ## 3. Parameters
 
 All numbers live on the four `.tres` files in `shaders/materials/`; the
@@ -105,6 +120,8 @@ commit it. Changing one changes every character.
 | surface | `albedo` | white | Base colour; set per material from the glTF colour |
 | surface | `albedo_texture` | white | Set from the glTF base colour texture |
 | surface | `tint` | white | Appearance tint (§4); set by code |
+| lines | `lines_texture` | none | Painted inner lines (§2.3); set from the sidecar file |
+| lines | `line_color` | `#293344` | Colour of the painted lines |
 | surface | `masks_texture` | white | §2.1; set from the sidecar file |
 | ramp | `lit_threshold` | 0.05 | n·l where shade turns to lit. 0 is the geometric terminator; raise it for more shade |
 | ramp | `ramp_softness` | 0.015 | Half-width of the edge between the two steps; 0 is a hard line |
@@ -143,9 +160,7 @@ Notes on behaviour:
 - The rim and the hair band appear only where the surface is lit.
 - The face receives cast shadows like every other surface, so a building or
   an awning shades it. The hair is the exception, handled by §3.1.
-- Each resource carries the existing inverted-hull outline
-  (`materials/outline.tres`) as its next pass. The outline pass is reworked
-  in #106.
+- Each resource carries its own outline as its next pass (§3.2).
 
 ### 3.1 Hair shadow on the face (`shadow_push`)
 
@@ -171,6 +186,31 @@ and there is no extra shadow pass.
 - The outline pass no longer casts shadows at all; it used to cast the
   hull's back faces, which would bring the streak back.
 
+### 3.2 Outline (`materials/outline_*.tres`)
+
+Each of the four materials has its own outline resource, so a surface kind
+has its own line colour and weight. The line is measured in pixels: it keeps
+its weight as the camera moves between the duel and the overworld.
+
+| Parameter | Default | What it does |
+| --- | --- | --- |
+| `outline_color` | `#293344` | Line colour |
+| `width_px` | 2.0 | Weight in pixels of a 1080-pixel-high picture |
+| `min_width` | 0.004 m | Thinnest the line gets in metres: in a close-up it grows with the character |
+| `max_width` | 0.03 m | Fattest the line gets in metres: far away it thins |
+| `depth_push` | 0 m | Hides lines inside the shape and keeps the silhouette |
+
+| Resource | Colour | Other overrides |
+| --- | --- | --- |
+| `outline_skin.tres` | `(0.36, 0.19, 0.17)` warm dark brown | none |
+| `outline_face.tres` | `(0.36, 0.19, 0.17)` warm dark brown | `width_px` 1.5 |
+| `outline_hair.tres` | `#293344` | `width_px` 1.5, `depth_push` 0.01 |
+| `outline_cloth.tres` | `(0.13, 0.15, 0.24)` dark navy | none |
+
+If the hull still draws heavy lines between hair clumps in a portrait, raise
+`depth_push` on `outline_hair.tres` a little at a time; too much also eats
+the silhouette where hair overlaps the face.
+
 ## 4. Appearance tints
 
 Skin tone, hair colour and accent colour (systems.md §3.1,
@@ -195,8 +235,8 @@ Skin tone, hair colour and accent colour (systems.md §3.1,
 
 ## 5. What the engine sets
 
-`AnimeMaterials` sets `albedo`, `albedo_texture`, `masks_texture` and
-`face_shadow_texture` on each derived copy, shared by every character built
+`AnimeMaterials` sets `albedo`, `albedo_texture`, `masks_texture`,
+`face_shadow_texture` and `lines_texture` on each derived copy, shared by every character built
 from that model, and `tint` on a per-character copy (§4). Two instance uniforms,
 `head_forward` and `head_right` (world space), let the face map and the hair
 band follow the head; left at zero the shader uses the mesh's own −Z and +X,

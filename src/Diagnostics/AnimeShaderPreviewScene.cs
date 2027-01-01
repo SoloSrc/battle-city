@@ -11,6 +11,8 @@ namespace BattleCity.Diagnostics;
 /// band and the rim can be tuned on the shared materials without a character. The face
 /// sphere uses a stand-in map (a plain ramp across U) until the artist delivers one.
 /// `-- --fringe` adds a hair cap over the skin sphere and a floor, for the hair shadow.
+/// `-- --lines` paints stand-in inner lines on the cloth sphere and `-- --distance &lt;metres&gt;`
+/// moves the camera, both for the outline pass (#106).
 /// `-- --sun-yaw &lt;degrees&gt;` turns the sun about the spheres (0 = from the camera);
 /// `-- --capture &lt;file&gt;` saves one PNG and quits.
 /// </summary>
@@ -28,6 +30,7 @@ public partial class AnimeShaderPreviewScene : Node3D
     };
 
     private string? _capturePath;
+    private bool _lines;
     private int _frame;
 
     public override void _Ready()
@@ -46,13 +49,14 @@ public partial class AnimeShaderPreviewScene : Node3D
             _capturePath = args[capture + 1];
         }
 
+        _lines = Array.IndexOf(args, "--lines") >= 0;
+        bool fringe = Array.IndexOf(args, "--fringe") >= 0;
         AnimeSurface[] kinds = Enum.GetValues<AnimeSurface>();
         for (int i = 0; i < kinds.Length; i++)
         {
             AddSphere(kinds[i], _colours[i], (i - (kinds.Length - 1) / 2f) * Spacing);
         }
 
-        bool fringe = Array.IndexOf(args, "--fringe") >= 0;
         int pushArg = Array.IndexOf(args, "--shadow-push");
         float? push = pushArg >= 0 && pushArg + 1 < args.Length ? float.Parse(args[pushArg + 1], CultureInfo.InvariantCulture) : null;
         if (fringe)
@@ -77,7 +81,9 @@ public partial class AnimeShaderPreviewScene : Node3D
 
         var camera = new Camera3D { Name = "Camera", Fov = 35f, Current = true };
         AddChild(camera);
-        camera.Position = new Vector3(0f, 0.3f, 6.5f);
+        int distanceArg = Array.IndexOf(args, "--distance");
+        float distance = distanceArg >= 0 && distanceArg + 1 < args.Length ? float.Parse(args[distanceArg + 1], CultureInfo.InvariantCulture) : 6.5f;
+        camera.Position = new Vector3(0f, 0.3f, distance);
         camera.LookAt(Vector3.Zero, Vector3.Up);
     }
 
@@ -107,6 +113,11 @@ public partial class AnimeShaderPreviewScene : Node3D
         if (kind == AnimeSurface.Face)
         {
             material.SetShaderParameter(AnimeParameters.FaceShadowTexture, StandInFaceMap());
+        }
+
+        if (_lines && kind == AnimeSurface.Cloth)
+        {
+            material.SetShaderParameter(AnimeParameters.LinesTexture, StandInLines());
         }
 
         var sphere = new MeshInstance3D
@@ -151,6 +162,21 @@ public partial class AnimeShaderPreviewScene : Node3D
             MaterialOverride = floor,
             Position = new Vector3(0f, -0.5f, 0f),
         });
+    }
+
+    /// <summary>Three painted lines around the sphere (`-- --lines`), standing in for seams and folds.</summary>
+    private static ImageTexture StandInLines()
+    {
+        const int size = 256;
+        Image image = Image.CreateEmpty(size, size, true, Image.Format.L8);
+        image.Fill(Colors.Black);
+        foreach (int row in new[] { 96, 128, 160 })
+        {
+            image.FillRect(new Rect2I(0, row - 1, size, 3), Colors.White);
+        }
+
+        image.GenerateMipmaps();
+        return ImageTexture.CreateFromImage(image);
     }
 
     /// <summary>A ramp across U, asymmetric on purpose so the mirrored sample is visible when the sun changes side.</summary>

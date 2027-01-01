@@ -181,7 +181,7 @@ for the common cases.
   `_normal.png` optional, `_orm.png` optional. Power-of-two sizes, PNG.
 - glTF materials named `toon_*` are replaced at load with the shared
   `shaders/materials/toon.tres` (cel ramp plus an inverted-hull outline as
-  its `next_pass`) by `src/Rendering/ToonMaterials.cs`: one copy per source
+  its `next_pass`, drawn at a steady weight in pixels since #106) by `src/Rendering/ToonMaterials.cs`: one copy per source
   material carrying its colour and albedo texture, everything else shared.
   `Character`, `DuelDisk` and `Game` apply it to bodies, props and levels;
   no import script and no change to the exported files (decision

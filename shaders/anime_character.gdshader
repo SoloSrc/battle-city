@@ -19,6 +19,12 @@ uniform vec4 tint : source_color = vec4(1.0);
 // R shade mask, G highlight mask, B rim mask, A tint mask. Linear data, not colour.
 uniform sampler2D masks_texture : hint_default_white, filter_linear_mipmap;
 
+group_uniforms lines;
+// Painted inner lines (issue #106): R of the lines texture is how much of the
+// pixel is line. Lines take line_color and ignore light, like the outline.
+uniform sampler2D lines_texture : hint_default_black, filter_linear_mipmap;
+uniform vec4 line_color : source_color = vec4(0.161, 0.2, 0.267, 1.0);
+
 group_uniforms ramp;
 // n·l at which the surface turns from shade to lit (-1 to 1). 0 is the
 // geometric terminator; positive values give more shade.
@@ -74,6 +80,7 @@ varying vec3 v_up;
 // Mask and face map samples, read in fragment() and used per light.
 varying vec3 v_masks;
 varying vec2 v_face;
+varying float v_line;
 
 void vertex() {
 	if (IN_SHADOW_PASS && shadow_push > 0.0) {
@@ -92,7 +99,10 @@ void vertex() {
 void fragment() {
 	vec4 tex = texture(albedo_texture, UV);
 	vec4 masks = texture(masks_texture, UV);
-	ALBEDO = albedo.rgb * tex.rgb * mix(vec3(1.0), tint.rgb, masks.a);
+	v_line = texture(lines_texture, UV).r;
+	// A line pixel has no surface colour left to light; its colour is emitted.
+	ALBEDO = albedo.rgb * tex.rgb * mix(vec3(1.0), tint.rgb, masks.a) * (1.0 - v_line);
+	EMISSION = line_color.rgb * v_line;
 	ROUGHNESS = 1.0;
 	METALLIC = 0.0;
 	SPECULAR = 0.0;
@@ -133,7 +143,7 @@ void light() {
 
 	float facing = clamp(dot(NORMAL, VIEW), 0.0, 1.0);
 	float rim = smoothstep(1.0 - rim_width, 1.0 - rim_width + rim_softness + 0.0001, 1.0 - facing);
-	SPECULAR_LIGHT += rim * lit * v_masks.b * rim_strength * rim_color.rgb * light;
+	SPECULAR_LIGHT += (1.0 - v_line) * rim * lit * v_masks.b * rim_strength * rim_color.rgb * light;
 
 	if (use_hair_highlight) {
 		// A ring at a fixed height of the head: the band follows the normals whose
@@ -146,6 +156,6 @@ void light() {
 		float band = 1.0 - smoothstep(highlight_width, highlight_width + highlight_softness + 0.0001, offset);
 		// Fades out towards the silhouette, where the rim takes over.
 		band *= smoothstep(0.1, 0.4, facing);
-		SPECULAR_LIGHT += band * lit * v_masks.g * highlight_strength * highlight_color.rgb * light;
+		SPECULAR_LIGHT += (1.0 - v_line) * band * lit * v_masks.g * highlight_strength * highlight_color.rgb * light;
 	}
 }

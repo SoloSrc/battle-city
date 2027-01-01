@@ -1,0 +1,9 @@
+[gd_resource type="ShaderMaterial" load_steps=2 format=3 uid="uid://c0outlinehair0001"]
+
+[ext_resource type="Shader" path="res://shaders/outline.gdshader" id="1_outline"]
+
+[resource]
+resource_name = "outline_hair"
+shader = ExtResource("1_outline")
+shader_parameter/width_px = 1.5
+shader_parameter/depth_push = 0.01
