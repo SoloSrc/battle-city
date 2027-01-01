@@ -1,0 +1,44 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/characters/body/char_b_body.glb" id="1_body"]
+[ext_resource type="Shader" path="res://shaders/anime_character.gdshader" id="2_anime"]
+[ext_resource type="Shader" path="res://shaders/outline.gdshader" id="3_outline"]
+[ext_resource type="Texture2D" path="res://assets/characters/body/char_b_body_skin.png" id="4_skin"]
+[ext_resource type="Texture2D" path="res://assets/characters/body/char_b_body_face.png" id="5_face"]
+[ext_resource type="Texture2D" path="res://assets/characters/body/anime_skin_b_masks.png" id="6_skin"]
+[ext_resource type="Texture2D" path="res://assets/characters/body/anime_face_b_masks.png" id="7_face"]
+[ext_resource type="Texture2D" path="res://assets/characters/body/anime_face_b_faceshadow.png" id="8_shadow"]
+
+[sub_resource type="ShaderMaterial" id="HeadOutline"]
+shader = ExtResource("3_outline")
+shader_parameter/width_px = 1.5
+shader_parameter/min_width = 0.0032
+shader_parameter/max_width = 0.008
+
+[sub_resource type="ShaderMaterial" id="HeadSkin"]
+resource_name = "anime_skin_b"
+next_pass = SubResource("HeadOutline")
+shader = ExtResource("2_anime")
+shader_parameter/albedo_texture = ExtResource("4_skin")
+shader_parameter/masks_texture = ExtResource("6_skin")
+shader_parameter/shade_color = Color(0.86, 0.6, 0.58, 1)
+shader_parameter/rim_strength = 0.2
+metadata/anime_surface = 0
+
+[sub_resource type="ShaderMaterial" id="Face"]
+resource_name = "anime_face_b"
+next_pass = SubResource("HeadOutline")
+shader = ExtResource("2_anime")
+shader_parameter/albedo_texture = ExtResource("5_face")
+shader_parameter/masks_texture = ExtResource("7_face")
+shader_parameter/face_shadow_texture = ExtResource("8_shadow")
+shader_parameter/shade_color = Color(0.86, 0.6, 0.58, 1)
+shader_parameter/use_face_shadow_map = true
+shader_parameter/rim_strength = 0.0
+metadata/anime_surface = 1
+
+[node name="BodyB" instance=ExtResource("1_body")]
+
+[node name="FaceMesh" parent="Rig/Skeleton3D" index="1"]
+surface_material_override/0 = SubResource("HeadSkin")
+surface_material_override/1 = SubResource("Face")
