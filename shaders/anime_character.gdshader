@@ -30,6 +30,12 @@ uniform vec4 shade_color : source_color = vec4(0.62, 0.64, 0.82, 1.0);
 // How much cast shadows from the sun darken the surface into shade.
 uniform float shadow_strength : hint_range(0.0, 1.0) = 1.0;
 
+group_uniforms shadow_casting;
+// Metres this surface is moved away from the sun while the sun's shadow map is
+// drawn. On hair it drops the fringe's shadow behind the face, and the shadow
+// still reaches the shoulders and the ground. 0 leaves the shadow where it is.
+uniform float shadow_push : hint_range(0.0, 0.5, 0.005) = 0.0;
+
 group_uniforms face;
 // Replaces the normal-based ramp with the painted face shadow map.
 uniform bool use_face_shadow_map = false;
@@ -70,6 +76,10 @@ varying vec3 v_masks;
 varying vec2 v_face;
 
 void vertex() {
+	if (IN_SHADOW_PASS && shadow_push > 0.0) {
+		VERTEX += (inverse(MODELVIEW_MATRIX) * vec4(0.0, 0.0, -shadow_push, 0.0)).xyz;
+	}
+
 	vec3 forward = length(head_forward) > 0.001 ? head_forward : -MODEL_MATRIX[2].xyz;
 	vec3 right = length(head_right) > 0.001 ? head_right : MODEL_MATRIX[0].xyz;
 	forward = normalize(forward);

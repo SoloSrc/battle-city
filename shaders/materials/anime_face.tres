@@ -9,5 +9,4 @@ next_pass = ExtResource("2_outline")
 shader = ExtResource("1_anime")
 shader_parameter/shade_color = Color(0.86, 0.6, 0.58, 1)
 shader_parameter/use_face_shadow_map = true
-shader_parameter/shadow_strength = 0.0
 shader_parameter/rim_strength = 0.0

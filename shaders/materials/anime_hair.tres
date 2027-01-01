@@ -10,3 +10,4 @@ shader = ExtResource("1_anime")
 shader_parameter/shade_color = Color(0.55, 0.56, 0.78, 1)
 shader_parameter/use_hair_highlight = true
 shader_parameter/rim_strength = 0.3
+shader_parameter/shadow_push = 0.25

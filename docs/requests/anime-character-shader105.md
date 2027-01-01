@@ -37,6 +37,9 @@ For the benchmark character (#99 to #102):
 - `lookdev_duel_anime.png`: the duel framing with the new materials.
 - `preview_sun_40.png`, `preview_sun_110.png`, `preview_sun_minus110.png`:
   the preview spheres (skin, face, hair, cloth) at three sun angles.
+- `fringe_shadow_push_0.png` and `fringe_shadow_push_default.png`: a hair cap
+  over the skin sphere without and with the hair material's `shadow_push`
+  (review round 1, spec §3.1).
 
 ## Not verified, not done
 
@@ -49,3 +52,6 @@ For the benchmark character (#99 to #102):
   body's facing (spec §5).
 - `tint` is not set by anything until `CharacterAppearance` exists (#122).
 - The outline is the existing inverted hull; #106 reworks it.
+- `shadow_push` is verified on the preview spheres only. Character A with its
+  painted face map is not in this branch, so the value 0.25 and the restored
+  face `shadow_strength` need gpt-astra's check on the real head.

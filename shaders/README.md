@@ -70,6 +70,9 @@ the darkest band through `ATTENUATION`.
 | `distance_scale` | 0.8 | 0 = constant metres (thinner far away), 1 = constant pixels (grows with distance). |
 | `reference_distance` | 12 m | Distance at which `outline_width` applies unscaled. |
 
+The outline pass does not cast shadows (since #105): the hull is a contour,
+and its back faces in the shadow map made every shadow slightly fatter.
+
 Known limit of the inverted hull: hard-edged meshes with split normals
 (the kit cubes) show small gaps at the corners. Smooth-shaded characters and
 props are continuous. If a kit piece needs a clean contour, export it with

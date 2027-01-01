@@ -222,4 +222,5 @@ public static class AnimeParameters
     public const string FaceShadowTexture = "face_shadow_texture";
     public const string HeadForward = "head_forward";
     public const string HeadRight = "head_right";
+    public const string ShadowPush = "shadow_push";
 }

@@ -110,6 +110,7 @@ commit it. Changing one changes every character.
 | ramp | `ramp_softness` | 0.015 | Half-width of the edge between the two steps; 0 is a hard line |
 | ramp | `shade_color` | per kind | The colour the base is multiplied by in shade |
 | ramp | `shadow_strength` | 1 | How much cast sun shadows push the surface into shade |
+| shadow casting | `shadow_push` | 0 | Metres the surface is moved away from the sun while the sun's shadow map is drawn (§3.1) |
 | face | `use_face_shadow_map` | off | On in `anime_face.tres` |
 | face | `face_shadow_texture` | white | §2.2; set from the sidecar file |
 | face | `face_softness` | 0.01 | Softness of the map's edge |
@@ -130,8 +131,8 @@ What the four resources override today (first-pass values, yours to tune):
 | Resource | `shade_color` | Other overrides |
 | --- | --- | --- |
 | `anime_skin.tres` | `(0.86, 0.60, 0.58)` warm | `rim_strength` 0.2 |
-| `anime_face.tres` | `(0.86, 0.60, 0.58)` warm | face map on, `shadow_strength` 0, `rim_strength` 0 |
-| `anime_hair.tres` | `(0.55, 0.56, 0.78)` cool | hair highlight on, `rim_strength` 0.3 |
+| `anime_face.tres` | `(0.86, 0.60, 0.58)` warm | face map on, `rim_strength` 0 |
+| `anime_hair.tres` | `(0.55, 0.56, 0.78)` cool | hair highlight on, `rim_strength` 0.3, `shadow_push` 0.25 |
 | `anime_cloth.tres` | `(0.58, 0.62, 0.84)` cool | `lit_threshold` 0.1, `rim_strength` 0.25 |
 
 Notes on behaviour:
@@ -140,12 +141,32 @@ Notes on behaviour:
   energies used with the toon material still read right. Ambient light is
   added by the environment as usual, which is why shade never goes black.
 - The rim and the hair band appear only where the surface is lit.
-- `anime_face.tres` ignores cast shadows (`shadow_strength` 0) so the hair
-  and the duel disk do not drop hard shadow shapes on the face; the map and
-  the shade mask are the only things that darken it.
+- The face receives cast shadows like every other surface, so a building or
+  an awning shades it. The hair is the exception, handled by §3.1.
 - Each resource carries the existing inverted-hull outline
   (`materials/outline.tres`) as its next pass. The outline pass is reworked
   in #106.
+
+### 3.1 Hair shadow on the face (`shadow_push`)
+
+A fringe just in front of the forehead throws a long streak across the lit
+cheek at three-quarter sun angles (gpt-astra's review of character A, PR
+#221). `shadow_push` removes it without a second light: while the sun's
+shadow map is drawn, the hair is moved away from the sun by that many
+metres. A shadow cast along the sun's direction lands in the same place on
+anything farther away than the push, so the ground, and the collar and
+shoulders if they are farther than the push, keep the hair's shadow; only
+surfaces closer than the push — the head — lose it. Nothing else changes:
+the face map, the face's other shadows and every other caster stay active,
+and there is no extra shadow pass.
+
+- `anime_hair.tres` sets 0.25 m, about the depth of a head. Lower it until
+  the streak returns, then add a little; a smaller push keeps more of the
+  hair's shadow on the neck and shoulders.
+- It applies to the sun only (directional lights). Omni and spot lights are
+  not pushed.
+- The outline pass no longer casts shadows at all; it used to cast the
+  hull's back faces, which would bring the streak back.
 
 ## 4. Appearance tints
 

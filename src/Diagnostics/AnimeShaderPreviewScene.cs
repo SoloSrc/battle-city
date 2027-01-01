@@ -10,6 +10,7 @@ namespace BattleCity.Diagnostics;
 /// face, hair, cloth — under a single sun, so the ramp, the face shadow map, the hair
 /// band and the rim can be tuned on the shared materials without a character. The face
 /// sphere uses a stand-in map (a plain ramp across U) until the artist delivers one.
+/// `-- --fringe` adds a hair cap over the skin sphere and a floor, for the hair shadow.
 /// `-- --sun-yaw &lt;degrees&gt;` turns the sun about the spheres (0 = from the camera);
 /// `-- --capture &lt;file&gt;` saves one PNG and quits.
 /// </summary>
@@ -51,8 +52,17 @@ public partial class AnimeShaderPreviewScene : Node3D
             AddSphere(kinds[i], _colours[i], (i - (kinds.Length - 1) / 2f) * Spacing);
         }
 
-        var sun = new DirectionalLight3D { Name = "Sun", LightEnergy = 1.0f };
+        bool fringe = Array.IndexOf(args, "--fringe") >= 0;
+        int pushArg = Array.IndexOf(args, "--shadow-push");
+        float? push = pushArg >= 0 && pushArg + 1 < args.Length ? float.Parse(args[pushArg + 1], CultureInfo.InvariantCulture) : null;
+        if (fringe)
+        {
+            AddFringe(push);
+        }
+
+        var sun = new DirectionalLight3D { Name = "Sun", LightEnergy = 1.0f, ShadowEnabled = fringe };
         AddChild(sun);
+        SunShadows.Configure(sun);
         sun.RotationDegrees = new Vector3(-35f, yaw, 0f);
 
         var environment = new Godot.Environment
@@ -109,6 +119,38 @@ public partial class AnimeShaderPreviewScene : Node3D
             RotationDegrees = new Vector3(0f, 180f, 0f),
         };
         AddChild(sphere);
+    }
+
+    /// <summary>
+    /// A hair cap over the skin sphere and a floor under it (`-- --fringe`): the case of a fringe
+    /// throwing its shadow across the face. `-- --shadow-push &lt;metres&gt;` overrides the hair material's
+    /// shadow_push (0 shows the streak); the shadow on the floor must stay either way.
+    /// </summary>
+    private void AddFringe(float? push)
+    {
+        var head = GetNode<MeshInstance3D>(nameof(AnimeSurface.Skin));
+        var material = (ShaderMaterial)AnimeMaterials.Base(AnimeSurface.Hair)!.Duplicate();
+        material.SetShaderParameter(AnimeParameters.Albedo, _colours[(int)AnimeSurface.Hair]);
+        if (push is not null)
+        {
+            material.SetShaderParameter(AnimeParameters.ShadowPush, push.Value);
+        }
+        AddChild(new MeshInstance3D
+        {
+            Name = "Fringe",
+            Mesh = new SphereMesh { Radius = 0.56f, Height = 0.56f, IsHemisphere = true, RadialSegments = 64, Rings = 16 },
+            MaterialOverride = material,
+            Position = head.Position + new Vector3(0f, 0.1f, 0.1f),
+        });
+
+        var floor = new StandardMaterial3D { AlbedoColor = new Color("#9AA0AC") };
+        AddChild(new MeshInstance3D
+        {
+            Name = "Floor",
+            Mesh = new PlaneMesh { Size = new Vector2(12f, 6f) },
+            MaterialOverride = floor,
+            Position = new Vector3(0f, -0.5f, 0f),
+        });
     }
 
     /// <summary>A ramp across U, asymmetric on purpose so the mirrored sample is visible when the sun changes side.</summary>

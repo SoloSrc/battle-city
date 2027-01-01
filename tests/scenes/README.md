@@ -303,5 +303,8 @@ godot --path . res://tests/scenes/AnimeShaderPreview.tscn --resolution 1200x400 
 ```
 
 `--sun-yaw` turns the sun about the spheres in degrees (default 35); compare
-110 with -110 to see the face map mirror. Not run in CI: headless draws
+110 with -110 to see the face map mirror. `--fringe` adds a hair cap over
+the skin sphere and a floor, the case of a fringe shadowing the face;
+`--shadow-push 0` with it shows the streak that the hair material's
+`shadow_push` removes. Not run in CI: headless draws
 nothing.
