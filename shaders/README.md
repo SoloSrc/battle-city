@@ -1,7 +1,9 @@
 # shaders (owner: claude-fable)
 
 Forward+ only (project setting `rendering_method=forward_plus`). Three
-shaders and four materials, issue #27. gpt-astra tunes the numbers on the
+shaders and four materials from issue #27, plus the anime character shader
+and its four materials from issue #105, which has its own document:
+[anime-character-spec.md](anime-character-spec.md). gpt-astra tunes the numbers on the
 `.tres` files in `materials/`; the `.gdshader` defaults are the first-pass
 values and a fallback when a material does not override them.
 
@@ -11,10 +13,12 @@ values and a fallback when a material does not override them.
 | `outline.gdshader` | Inverted-hull contour, second pass of the toon material | `materials/toon.tres` `next_pass` |
 | `hologram.gdshader` | Floating card: readable face, emissive edge, scanlines, flicker, hover bob, materialise / dissolve | duel card anchors |
 | `debug_grid.gdshader` | World-space metre grid for the diagnostic scenes | `tests/scenes/*` |
+| `anime_character.gdshader` | Characters: two-step ramp, face shadow map, hair highlight band, masked rim | every `anime_*` material |
 | `materials/toon.tres` | The shared toon material (`next_pass` = `outline.tres`) | `ToonMaterials.Apply` |
 | `materials/outline.tres` | The shared outline pass | via `toon.tres` |
 | `materials/hologram_player.tres` | Hologram with the player edge colour `#79D8FF` | `HologramCards.Create(Player, …)` |
 | `materials/hologram_opponent.tres` | Hologram with the opponent edge colour `#FFA18B` | `HologramCards.Create(Opponent, …)` |
+| `materials/anime_skin.tres`, `anime_face.tres`, `anime_hair.tres`, `anime_cloth.tres` | The four surface kinds of the character shader (`next_pass` = `outline.tres`) | `AnimeMaterials.Apply`, by glTF material name |
 
 ## How the toon material reaches meshes
 

@@ -187,6 +187,13 @@ for the common cases.
   no import script and no change to the exported files (decision
   2026-09-13). Materials named otherwise import as standard PBR for review.
   Parameters: `shaders/README.md`.
+- glTF materials named `anime_skin*`, `anime_face*`, `anime_hair*` or
+  `anime_cloth*` take the anime character shader instead (issue #105):
+  `src/Rendering/AnimeMaterials.cs` derives a copy of
+  `shaders/materials/anime_<kind>.tres` per source material and attaches the
+  sidecar textures `<material>_masks.png` and `<material>_faceshadow.png`
+  found next to the model. Appearance colours reach it as `tint`. Contract:
+  `shaders/anime-character-spec.md`.
 - Skin tone and accent colour are the `albedo` of the copies made from
   `toon_skin` and `toon_accent`, set by `CharacterAppearance`, so no
   per-colour textures.

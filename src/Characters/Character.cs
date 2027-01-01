@@ -161,6 +161,7 @@ public partial class Character : CharacterBody3D
         }
 
         ToonMaterials.Apply(body);
+        AnimeMaterials.Apply(body, modelPath: BodyPath);
         HasBody = true;
         return skeleton;
     }

@@ -1,5 +1,6 @@
 using System;
 using BattleCity.Characters;
+using BattleCity.Rendering;
 using Godot;
 
 namespace BattleCity.Diagnostics;
@@ -9,7 +10,9 @@ namespace BattleCity.Diagnostics;
 /// two approved concept paintings, so every art round is judged in the same
 /// framing. `-- --capture &lt;dir&gt;` renders one PNG per concept and quits;
 /// `tools/lookdev_sidebyside.py` composites them against the concepts.
-/// Interactively, `interact` toggles between the two cameras.
+/// A third camera frames one duelist up close for the character shader (#105): the
+/// duelists wear the anime character materials unless `-- --toon` keeps the greybox
+/// toon material for comparison. Interactively, `interact` cycles the cameras.
 /// </summary>
 public partial class LookDevScene : Node3D
 {
@@ -28,6 +31,7 @@ public partial class LookDevScene : Node3D
     {
         new("WorldCamera", "lookdev_world_render.png"),
         new("DuelCamera", "lookdev_duel_render.png"),
+        new("CharacterCamera", "lookdev_character_render.png"),
     };
 
     private string? _captureDir;
@@ -42,19 +46,30 @@ public partial class LookDevScene : Node3D
     private static readonly Vector3 _duelEye = new(25.0f, 1.7f, 83.5f);
     private static readonly Vector3 _duelTarget = new(21.5f, 1.8f, 73.5f);
     private const float DuelFov = 40f;
+    private static readonly Vector3 _characterEye = new(24.1f, 1.45f, 77.4f);
+    private static readonly Vector3 _characterTarget = new(23.0f, 1.2f, 75.0f);
+    private const float CharacterFov = 35f;
 
     public override void _Ready()
     {
         Aim("WorldCamera", _worldEye, _worldTarget, WorldFov);
         Aim("DuelCamera", _duelEye, _duelTarget, DuelFov);
+        Aim("CharacterCamera", _characterEye, _characterTarget, CharacterFov);
+        string[] args = OS.GetCmdlineUserArgs();
+        bool anime = Array.IndexOf(args, "--toon") < 0;
         foreach (string name in new[] { "Player", "Opponent" })
         {
             var character = GetNodeOrNull<Character>(name);
             character?.PlayState(Character.DuelReadyState);
             character?.Disk?.Deploy();
+            if (anime && character is not null)
+            {
+                // The present body is greybox: its toon_* surfaces stand in for skin and cloth.
+                int surfaces = AnimeMaterials.Apply(character, includeGreybox: true, modelPath: character.BodyPath);
+                GD.Print($"LookDev: {name} wears the anime character materials on {surfaces} surfaces");
+            }
         }
 
-        string[] args = OS.GetCmdlineUserArgs();
         int capture = Array.IndexOf(args, "--capture");
         if (capture >= 0 && capture + 1 < args.Length)
         {

@@ -283,3 +283,25 @@ The first command writes `lookdev_world_render.png` and
 to its concept — concept left, render right — as `lookdev_world.png` and
 `lookdev_duel.png`. Output is bit-identical between runs (verified by
 hash), so review rounds diff cleanly.
+
+Since #105 the two duelists wear the anime character materials
+(`shaders/anime-character-spec.md`) and a third camera, `CharacterCamera`,
+frames one of them; the capture also writes `lookdev_character_render.png`,
+which has no concept to sit beside. Add `--toon` after `--capture <dir>` to
+keep the greybox toon material for a before/after pair.
+
+## AnimeShaderPreview.tscn (issue #105)
+
+Four spheres, one per surface kind of the anime character shader — skin,
+face, hair, cloth — under one sun, for tuning `shaders/materials/anime_*.tres`
+without a character. The face sphere uses a stand-in shadow map (a ramp
+across U) until the artist's map exists. Windowed:
+
+```bash
+godot --path . res://tests/scenes/AnimeShaderPreview.tscn -- --sun-yaw 110
+godot --path . res://tests/scenes/AnimeShaderPreview.tscn --resolution 1200x400 --fixed-fps 60 --quit-after 200 -- --sun-yaw 110 --capture <file.png>
+```
+
+`--sun-yaw` turns the sun about the spheres in degrees (default 35); compare
+110 with -110 to see the face map mirror. Not run in CI: headless draws
+nothing.

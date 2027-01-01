@@ -1,0 +1,12 @@
+[gd_resource type="ShaderMaterial" load_steps=3 format=3 uid="uid://c0animehair0001"]
+
+[ext_resource type="Shader" path="res://shaders/anime_character.gdshader" id="1_anime"]
+[ext_resource type="Material" path="res://shaders/materials/outline.tres" id="2_outline"]
+
+[resource]
+resource_name = "anime_hair"
+next_pass = ExtResource("2_outline")
+shader = ExtResource("1_anime")
+shader_parameter/shade_color = Color(0.55, 0.56, 0.78, 1)
+shader_parameter/use_hair_highlight = true
+shader_parameter/rim_strength = 0.3
