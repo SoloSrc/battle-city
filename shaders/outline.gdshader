@@ -17,10 +17,16 @@ uniform float distance_scale : hint_range(0.0, 1.0) = 0.8;
 uniform float reference_distance : hint_range(1.0, 30.0) = 12.0;
 
 void vertex() {
-	vec4 view_pos = MODELVIEW_MATRIX * vec4(VERTEX, 1.0);
-	float distance = max(-view_pos.z, 0.1);
-	float scale = mix(1.0, distance / reference_distance, distance_scale);
-	VERTEX += normalize(NORMAL) * outline_width * scale;
+	if (IN_SHADOW_PASS) {
+		// The hull is a contour, not a solid: it must not cast. Left in the shadow
+		// map it also undoes shadow_push on the pass it outlines (issue #105).
+		VERTEX = vec3(0.0);
+	} else {
+		vec4 view_pos = MODELVIEW_MATRIX * vec4(VERTEX, 1.0);
+		float distance = max(-view_pos.z, 0.1);
+		float scale = mix(1.0, distance / reference_distance, distance_scale);
+		VERTEX += normalize(NORMAL) * outline_width * scale;
+	}
 }
 
 void fragment() {

@@ -29,6 +29,11 @@ public static class Paths
     // Shared materials (issue #27, shaders/README.md).
     public const string ToonMaterial = "res://shaders/materials/toon.tres";
     public const string OutlineMaterial = "res://shaders/materials/outline.tres";
+
+    /// <summary>The shared anime character material of a surface kind (issue #105, shaders/anime-character-spec.md).</summary>
+    public static string AnimeMaterial(Rendering.AnimeSurface kind) =>
+        $"res://shaders/materials/anime_{kind.ToString().ToLowerInvariant()}.tres";
+
     public const string HologramPlayerMaterial = "res://shaders/materials/hologram_player.tres";
     public const string HologramOpponentMaterial = "res://shaders/materials/hologram_opponent.tres";
     public const string CardFrames = "res://assets/cards/frames";

@@ -1,0 +1,6 @@
+[gd_scene load_steps=2 format=3 uid="uid://animeshader105pv"]
+
+[ext_resource type="Script" path="res://src/Diagnostics/AnimeShaderPreviewScene.cs" id="1_script"]
+
+[node name="AnimeShaderPreview" type="Node3D"]
+script = ExtResource("1_script")
