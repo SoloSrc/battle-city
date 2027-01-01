@@ -151,7 +151,7 @@ be checked again, not assumed:
 
 - Create the three worktrees of the table above from one clone
   (`git worktree add`), each collaborator in its own.
-- Godot 4.7 .NET and the .NET 8 SDK; `dotnet build BattleCity.sln` once, then
+- Godot 4.8 .NET and the .NET 10 SDK; `dotnet build BattleCity.sln` once, then
   the Build button in the editor, before the first run.
 - The headless test commands in `tests/scenes/README.md` need
   `--fixed-fps 60`; without it the duel interface test reports false

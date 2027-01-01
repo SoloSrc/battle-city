@@ -9,7 +9,7 @@ conventions (folders, naming, export pipeline) live in the technical design
 (issue #7); this document says *what* each system does and *how it is
 modelled*.
 
-Toolchain: Godot 4.7 .NET, C# on .NET 8, Forward+ renderer.
+Toolchain: Godot 4.8 .NET, C# on .NET 10, Forward+ renderer.
 
 ---
 
