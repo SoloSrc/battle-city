@@ -15,8 +15,8 @@ three collaborators can work in it without stepping on each other.
 
 | Tool | Version | Notes |
 | --- | --- | --- |
-| Godot | 4.7.2 .NET (mono) | Pinned in `project.godot` and this table; upgrade by pull request |
-| .NET SDK | 8.0 | `global.json` pins the major version |
+| Godot | 4.8 .NET (mono) | Pinned in `project.godot` and this table; upgrade by pull request |
+| .NET SDK | 10.0 | `global.json` pins the major version |
 | C# language | 12 | `LangVersion` in the csproj |
 | Blender | 4.x | Artist's tool; export settings in §6 |
 | Renderer | Forward+ | Required for the toon shader and MSAA |

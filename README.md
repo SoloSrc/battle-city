@@ -13,8 +13,8 @@ Battle City style.
 
 | Tool | Version |
 | --- | --- |
-| Godot | 4.7.2 .NET (mono) |
-| .NET SDK | 8.0 (`global.json`) |
+| Godot | 4.8 .NET (mono) |
+| .NET SDK | 10.0 (`global.json`) |
 | Blender | 4.x |
 
 The repository root is the Godot project. See

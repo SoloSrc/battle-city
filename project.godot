@@ -14,7 +14,7 @@ config/name="Battle City"
 config/description="SOLOSRC proof of concept: tilted top-down city exploration with Goat Format duels."
 config/version="0.1.0"
 run/main_scene="res://scenes/Boot.tscn"
-config/features=PackedStringArray("4.7", "C#", "Forward Plus")
+config/features=PackedStringArray("4.8", "C#", "Forward Plus")
 config/icon="res://icon.svg"
 
 [autoload]
