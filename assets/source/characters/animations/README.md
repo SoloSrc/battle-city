@@ -13,7 +13,11 @@ existing smoke body, not final modular character art.
   finite sampled poses and injected method-event timing.
 - `render.gd`: renders the actual Character scene into a 14-clip contact sheet.
 
-## Rebuild
+## Character A integration
+
+The current runtime body and carrier use the [53-bone integration](../../../../docs/requests/character-a-integration.md). The source here is the 23-bone input. Rebuilding just this blockout overwrites the runtime carrier and removes the finger tracks. Run the integration build after changes here.
+
+## Rebuild the original blockout
 
 From the repository root, with Blender 5.2 and Godot 4.7 .NET:
 

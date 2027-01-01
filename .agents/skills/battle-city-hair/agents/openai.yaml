@@ -1,0 +1,4 @@
+interface:
+  display_name: "Build Character Hair"
+  short_description: "Build Character Hair for Battle City"
+  default_prompt: "Use $battle-city-hair to prepare the next Battle City hair variant for review."

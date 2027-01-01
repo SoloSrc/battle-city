@@ -1,0 +1,4 @@
+interface:
+  display_name: "Build Character Outfits"
+  short_description: "Build Character Outfits for Battle City"
+  default_prompt: "Use $battle-city-outfit to prepare the next Battle City outfit variant for review."

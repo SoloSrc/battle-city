@@ -1,0 +1,103 @@
+CharacterTest PASS: body loaded
+CharacterTest PASS: clips loaded from the carrier
+CharacterTest INFO: clip aliases:
+CharacterTest INFO: events injected: walk:footstep_l@0.00, walk:footstep_r@0.50, run:footstep_l@0.00, run:footstep_r@0.35, duel_ready:disk_deploy@0.50, draw_card:card_draw@0.40, play_card:card_release@0.50, card_to_grave:card_to_grave@0.30, take_damage:hit@0.10
+CharacterTest PASS: skeleton has LeftLowerArm
+CharacterTest PASS: DuelDiskMount attached
+CharacterTest PASS: duel disk loaded, markers bay_1, bay_2, bay_3, bay_4, bay_5, banished, deck, graveyard
+CharacterTest PASS: moved 9.30 m over the walk/run schedule (expected 9.30)
+CharacterTest PASS: skeleton left rest pose while walking
+CharacterTest PASS: footstep events fired (8 events: footstep_r@Locomotion, footstep_l@Locomotion, footstep_r@Locomotion, footstep_l@Locomotion, footstep_r@Locomotion, footstep_l@Locomotion, footstep_r@Locomotion, disk_deploy@DuelReady)
+CharacterTest PASS: state after DuelReady travel: DuelReady
+CharacterTest summary: 6 pass, 0 fail
+AnimationSet PASS: idle duration
+AnimationSet PASS: idle loop mode
+AnimationSet PASS: idle has authored bone motion with fixed Root
+AnimationSet PASS: idle closes its loop
+AnimationSet PASS: walk duration
+AnimationSet PASS: walk loop mode
+AnimationSet PASS: walk has authored bone motion with fixed Root
+AnimationSet PASS: walk injects footstep_l at contracted time
+AnimationSet PASS: walk injects footstep_r at contracted time
+AnimationSet PASS: walk closes its loop
+AnimationSet PASS: run duration
+AnimationSet PASS: run loop mode
+AnimationSet PASS: run has authored bone motion with fixed Root
+AnimationSet PASS: run injects footstep_l at contracted time
+AnimationSet PASS: run injects footstep_r at contracted time
+AnimationSet PASS: run closes its loop
+AnimationSet PASS: turn_l duration
+AnimationSet PASS: turn_l loop mode
+AnimationSet PASS: turn_l has authored bone motion with fixed Root
+AnimationSet PASS: turn_r duration
+AnimationSet PASS: turn_r loop mode
+AnimationSet PASS: turn_r has authored bone motion with fixed Root
+AnimationSet PASS: talk duration
+AnimationSet PASS: talk loop mode
+AnimationSet PASS: talk has authored bone motion with fixed Root
+AnimationSet PASS: talk closes its loop
+AnimationSet PASS: duel_ready duration
+AnimationSet PASS: duel_ready loop mode
+AnimationSet PASS: duel_ready has authored bone motion with fixed Root
+AnimationSet PASS: duel_ready injects disk_deploy at contracted time
+AnimationSet PASS: draw_card duration
+AnimationSet PASS: draw_card loop mode
+AnimationSet PASS: draw_card has authored bone motion with fixed Root
+AnimationSet PASS: draw_card injects card_draw at contracted time
+AnimationSet PASS: play_card duration
+AnimationSet PASS: play_card loop mode
+AnimationSet PASS: play_card has authored bone motion with fixed Root
+AnimationSet PASS: play_card injects card_release at contracted time
+AnimationSet PASS: card_to_grave duration
+AnimationSet PASS: card_to_grave loop mode
+AnimationSet PASS: card_to_grave has authored bone motion with fixed Root
+AnimationSet PASS: card_to_grave injects card_to_grave at contracted time
+AnimationSet PASS: take_damage duration
+AnimationSet PASS: take_damage loop mode
+AnimationSet PASS: take_damage has authored bone motion with fixed Root
+AnimationSet PASS: take_damage injects hit at contracted time
+AnimationSet PASS: win duration
+AnimationSet PASS: win loop mode
+AnimationSet PASS: win has authored bone motion with fixed Root
+AnimationSet PASS: lose duration
+AnimationSet PASS: lose loop mode
+AnimationSet PASS: lose has authored bone motion with fixed Root
+AnimationSet PASS: duel_idle duration
+AnimationSet PASS: duel_idle loop mode
+AnimationSet PASS: duel_idle has authored bone motion with fixed Root
+AnimationSet PASS: duel_idle closes its loop
+AnimationSet summary: 0 failures
+SmokeTest PASS: character: 53 bones, SkeletonProfileHumanoid names present
+SmokeTest PASS: character: LeftLowerArm bone present for the disk mount
+SmokeTest PASS: character: height 1.78 m (expected 1.7 ± 0.1)
+SmokeTest PASS: character: feet at y = -0.00 (origin at the feet)
+SmokeTest PASS: character: 8833 triangles (budget 12000)
+SmokeTest WARN: character: 0 toon_ surface(s), 5 other (toon_ prefix gets the shared toon material, architecture §6.4)
+SmokeTest PASS: character: 0 surface(s) now use shaders/toon.gdshader with the outline pass
+SmokeTest summary: 32 pass, 1 warn, 0 fail, 0 skipped
+SmokeTest summary: 33 pass, 1 warn, 0 fail, 0 skipped
+MATCH 53 / 53
+FLEX walk 26.9999768456814
+FLEX run 50.0000412341469
+FLEX duel_idle 26.9999768456814
+MESH Body anime_skin_a
+MESH FaceMesh anime_skin_a
+MESH FaceMesh anime_face_a
+MESH Hair anime_hair_a
+MESH Outfit anime_cloth_a
+MESH prop_duel_disk toon_disk
+DISK TEST 182 0.00000024755667 (-0.032699, 0.119269, 0.050307)
+STATS idle -0.0 -0.0 hand 0 0
+STATS walk 0.0 0.0 hand 0 0
+STATS run -0.0 27.84 hand 0 0
+STATS turn_l -0.0 -0.0 hand 0 0
+STATS turn_r -0.0 -0.0 hand 0 0
+STATS talk -0.0 -0.0 hand 0 0
+STATS duel_ready -0.0 -0.0 hand 0 0
+STATS draw_card -0.0 -0.0 hand 0 0
+STATS play_card -0.0 -0.0 hand 0 0
+STATS card_to_grave -0.0 -0.0 hand 0 0
+STATS take_damage -0.0 -0.0 hand 0 0
+STATS win -0.0 -0.0 hand 0 0
+STATS lose -0.0 -0.0 hand 0 0
+STATS duel_idle -0.0 -0.0 hand 0 0
