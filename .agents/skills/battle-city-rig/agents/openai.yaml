@@ -1,0 +1,4 @@
+interface:
+  display_name: "Battle City Rig"
+  short_description: "Fit and validate Blender character rigs and joint corrections"
+  default_prompt: "Use $battle-city-rig to rig the approved body and review its full range of motion."

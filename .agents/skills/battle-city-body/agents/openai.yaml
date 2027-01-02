@@ -1,4 +1,4 @@
 interface:
-  display_name: "Build Character Bodies"
-  short_description: "Build Character Bodies for Battle City"
-  default_prompt: "Use $battle-city-body to prepare the next Battle City body variant for review."
+  display_name: "Build Battle City Bodies"
+  short_description: "Fit community meshes and review anatomy in Blender"
+  default_prompt: "Use $battle-city-body to build a fresh Battle City body from the original base and hands, review every region, then show the two four-view sheets."
