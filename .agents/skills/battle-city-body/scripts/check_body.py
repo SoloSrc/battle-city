@@ -86,6 +86,14 @@ def run(src, output, scale):
     print(result)
     if bad or result['degenerate_faces'] or result['other_nonmanifold_edges']:
         raise ValueError('Body mesh needs inspection')
+    # Preserve polygon boundaries, including those on separate eyes and brows.
+    # A tessellation diagonal must never count as a selectable edit edge.
+    result['blend_sha256'] = hashlib.sha256(Path(bpy.data.filepath).read_bytes()).hexdigest()
+    graph = bpy.context.evaluated_depsgraph_get()
+    faces = {o.name: [list(p.vertices) for p in o.evaluated_get(graph).data.polygons]
+             for o in bpy.context.scene.objects if o.type == 'MESH'}
+    output.with_suffix('.topology.json').write_text(json.dumps(
+        dict(blend_sha256=result['blend_sha256'], faces=faces)), encoding='utf8')
     output.write_text(json.dumps(result, indent=2), encoding='utf8')
 
 

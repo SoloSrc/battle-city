@@ -21,9 +21,11 @@ The original A and B turnaround folders are `assets/source/character-a-meshy` an
 
 ## Saved body audit
 
+Use `OUT/geometry.json` as the audit output for the review. The audit also writes `OUT/geometry.topology.json` with evaluated polygon boundaries per mesh object. Both files record the SHA-256 of the saved Blender file. Reopen the file and rerun the audit after any save that changes the review. Use the evaluated vertex indices from that snapshot for the [route comparison](edge-loops.md). Keep both files with the evidence.
+
 For the pinned GLB, make vertex groups Template.L and Template.R on the joined body. Keep the hand surface vertices in lexicographic XYZ order of the original untransformed GLB in each group. Preserve that order on both sides and the source diagonals for triangle checks. The group membership, rather than absolute vertex IDs, locates the hands after other retopology.
 
-From the skill directory run `blender -b --factory-startup --disable-autoexec BODY.blend --python-exit-code 1 -P scripts/check_body.py -- HAND.glb geometry.json` on a saved neutral body in metres, upright on Z with toes toward negative Y. Append the uniform hand calibration factor if it differs from 1. The check compares all internal distances and rendered triangle connectivity, measures heel and ball contact, and checks the body surface. It assumes a centred pose with separated feet. Verify reported boundary edges belong only to intentional openings such as the lid rims. Inspect direction, finger rotation and the underside of each foot visually. Use a correspondence map if a new importer changes vertex order.
+From the skill directory run `blender -b --factory-startup --disable-autoexec BODY.blend --python-exit-code 1 -P scripts/check_body.py -- HAND.glb OUT/geometry.json` on a saved neutral body in metres, upright on Z with toes toward negative Y. Append the uniform hand calibration factor if it differs from 1. The check compares all internal distances and rendered triangle connectivity, measures heel and ball contact, and checks the body surface. It assumes a centred pose with separated feet. Verify reported boundary edges belong only to intentional openings such as the lid rims. Inspect direction, finger rotation and the underside of each foot visually. Use a correspondence map if a new importer changes vertex order.
 
 ## Additional anatomical references
 
