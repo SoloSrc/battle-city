@@ -22,7 +22,8 @@ FEATURES = {
     "Upper arm": ("deltoid insertion to elbow",),
     "Elbow": ("elbow point", "inner crease"),
     "Lower arm": ("proximal mass to cuff",),
-    "Lower arm to wrists": ("radial cuff", "ulnar cuff", "thumb", "index", "middle", "ring", "little"),
+    "Lower arm to wrists": ("radial cuff", "ulnar cuff", "palm to forearm", "back of hand to forearm",
+                            "thumb", "index", "middle", "ring", "little"),
     "Abdomen": ("rib margin to pelvis",),
     "Upper back": ("nape to scapula",),
     "Lower back": ("lumbar to sacrum",),
@@ -33,8 +34,8 @@ FEATURES = {
     "Upper leg": ("hip to patella",),
     "Knee": ("patella border", "rear crease"),
     "Lower leg": ("tibial rail", "calf to Achilles"),
-    "Ankle": ("malleoli to heel",),
-    "Foot": ("instep", "heel to ball", "toe box"),
+    "Ankle": ("inner ankle", "outer ankle", "Achilles to heel"),
+    "Foot": ("instep", "heel to ball", "toe box", "across heel pad", "across ball"),
 }
 CLOSED = {"facial contour and crown", "lid margin", "lip surround", "iris boundary"}
 FIELDS = ("part", "feature", "view", "reference_crop", "expected", "mesh_crop",

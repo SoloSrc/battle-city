@@ -2,6 +2,7 @@
 import csv
 import hashlib
 import json
+import math
 from pathlib import Path
 import re
 import sys
@@ -17,6 +18,8 @@ FIELDS = ["part", "source", "finding", "decision", "evidence", "limitation"]
 FIELDS += ["character_reference", "loop_reference", "anatomy_check", "loop_check",
            "landmark_check", "loop_evidence", "landmark_evidence", "status"]
 guide = Path(__file__).resolve().parents[1] / "anatomy.md"
+ANKLE_FIELDS = ["side", "height_pct", "width", "depth", "width_error", "depth_error", "source"]
+STATIONS = [(side, h) for side in ("L", "R") for h in ("20", "30", "40")]
 parts = re.findall(r"^\d+\. \*\*(.+?)\*\*", guide.read_text(encoding="utf8"), re.M)
 if len(parts) != 27 or set(parts) != set(loop_review.FEATURES):
     sys.exit("Check the anatomy guide and loop_review.FEATURES together.")
@@ -44,6 +47,37 @@ def init_review(out):
         writer.writerows({"part": p, "status": "open", "loop_evidence": loop_review.page(i)}
                          for i, p in enumerate(parts, 1))
     loop_review.init_routes(out, parts)
+    with (out / "ankles.tsv").open("w", encoding="utf8", newline="") as f:
+        writer = csv.DictWriter(f, ANKLE_FIELDS, delimiter="\t")
+        writer.writeheader()
+        writer.writerows(dict(side=s, height_pct=h) for s, h in STATIONS)
+
+
+def check_fit(out):
+    audit = json.loads((out / "geometry.json").read_text(encoding="utf8"))
+    with (out / "ankles.tsv").open(encoding="utf-8-sig", newline="") as f:
+        rows = list(csv.DictReader(f, delimiter="\t"))
+    if [(r.get("side"), r.get("height_pct")) for r in rows] != STATIONS:
+        sys.exit("Expected three ordered ankle sections per side.")
+    for row in rows:
+        side, height = row["side"], row["height_pct"]
+        label = f"{side} ankle at {height}%"
+        if not (row.get("source") or "").strip():
+            sys.exit(f"{label} needs a visible reference and measurement uncertainty")
+        try:
+            foot = audit["feet"][side]
+            if not (foot["heel"]["area_mm2"] and foot["ball"]["area_mm2"]
+                    and audit["hands"][side]["wrist"]["turns_deg"]):
+                raise ValueError
+            for index, dim in enumerate(("width", "depth")):
+                actual = foot["ankle"][height][index]
+                target, error = float(row[dim]), float(row[dim + "_error"])
+                if not all(map(math.isfinite, (target, error, actual))) or not 0 <= error < target:
+                    raise ValueError
+                if abs(actual - target) > error + 1e-7:
+                    sys.exit(f"{label} {dim} {actual:.4f} outside {target:.4f} ± {error:.4f} of foot length")
+        except (KeyError, IndexError, TypeError, ValueError):
+            sys.exit(f"{label} needs measured targets and a current wrist and sole audit")
 
 
 def check(out, blend=None, *, pairs=False):
@@ -60,6 +94,7 @@ def check(out, blend=None, *, pairs=False):
     if pairs:
         print("Open the paired pages and inspect each reference beside the saved wire.")
         return
+    check_fit(out)
     for row in rows:
         for field in FIELDS[1:]:
             if field == "limitation":

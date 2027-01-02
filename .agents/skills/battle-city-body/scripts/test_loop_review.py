@@ -83,7 +83,14 @@ class ReviewTests(unittest.TestCase):
         self.blend = out / "test.blend"
         self.blend.write_bytes(b"reviewed checkpoint")
         digest = hashlib.sha256(self.blend.read_bytes()).hexdigest()
-        (out / "geometry.json").write_text(json.dumps(dict(blend_sha256=digest)))
+        targets = [dict(side=s, height_pct=h, width=".25", depth=".30", width_error=".01",
+                        depth_error=".01", source="fixture") for s, h in prepare.STATIONS]
+        write_rows(out / "ankles.tsv", targets)
+        foot = dict(ankle={h: [.25, .30] for _, h in prepare.STATIONS},
+                    heel=dict(area_mm2=100), ball=dict(area_mm2=150))
+        hand = dict(wrist=dict(turns_deg=[[0]*13]*2))
+        (out / "geometry.json").write_text(json.dumps(dict(
+            blend_sha256=digest, feet=dict(L=foot, R=foot), hands=dict(L=hand, R=hand))))
         (out / "geometry.topology.json").write_text(json.dumps(
             dict(blend_sha256=digest, faces={"Body": faces})))
         self.save()
@@ -130,6 +137,14 @@ class ReviewTests(unittest.TestCase):
             prepare.check(self.out, self.blend)
         (self.out / "geometry.json").write_text(json.dumps(dict(blend_sha256="other")))
         with self.assertRaisesRegex(SystemExit, "different saves"):
+            prepare.check(self.out, self.blend)
+
+    def test_swollen_ankle_on_one_side(self):
+        path = self.out / "geometry.json"
+        audit = json.loads(path.read_text())
+        audit["feet"]["R"]["ankle"]["30"][0] = .34
+        path.write_text(json.dumps(audit))
+        with self.assertRaisesRegex(SystemExit, "R ankle at 30% width"):
             prepare.check(self.out, self.blend)
 
 
