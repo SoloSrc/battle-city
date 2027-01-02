@@ -10,6 +10,9 @@ import bmesh
 import numpy as np
 from mathutils.bvhtree import BVHTree
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import fit_checks
+
 
 def hand(file):
     data = file.read_bytes()
@@ -49,6 +52,7 @@ def run(src, output, scale):
     ev = obj.evaluated_get(bpy.context.evaluated_depsgraph_get())
     mesh = ev.data
     xyz = np.array([tuple(ev.matrix_world @ v.co) for v in mesh.vertices]) * 1000
+    polygons = [list(p.vertices) for p in mesh.polygons]
     result = dict(height_mm=round(float(np.ptp(xyz[:, 2])), 4),
                   faces=sum(len(o.data.polygons) for o in bpy.context.scene.objects if o.type == 'MESH'),
                   body_vertices=len(mesh.vertices), hands={}, feet={})
@@ -64,14 +68,11 @@ def run(src, output, scale):
         if err > .001 or actual != triangles:
             raise ValueError(f'Hand {side} distance error {err} mm, {len(actual ^ triangles)} triangle differences')
         result['hands'][side] = dict(points=len(ids), triangles=len(actual), max_error_mm=err)
-        sole = xyz[(sign*xyz[:, 0] > 0) & (xyz[:, 2] < 50)]
-        t = (sole[:, 1] - sole[:, 1].min()) / np.ptp(sole[:, 1])
-        heel = float(sole[t > .80, 2].min())
-        ball = float(sole[(t > .075) & (t < .41), 2].min())
-        if abs(heel) > .1 or abs(ball) > .1 or sole[:, 2].min() < -.01:
-            raise ValueError(f'Inspect ground contact on {side}')
-        result['feet'][side] = dict(heel_mm=heel, ball_mm=ball,
-                                    grounded_points=int((sole[:, 2] < .1).sum()))
+        try:
+            result['hands'][side]['wrist'] = fit_checks.wrist(xyz, polygons, ids)
+            result['feet'][side] = fit_checks.foot(xyz, polygons, sign)
+        except ValueError as exc:
+            raise ValueError(f'{side} side: {exc}') from exc
     bm = bmesh.new()
     bm.from_mesh(mesh)
     bm.faces.ensure_lookup_table()
@@ -86,6 +87,14 @@ def run(src, output, scale):
     print(result)
     if bad or result['degenerate_faces'] or result['other_nonmanifold_edges']:
         raise ValueError('Body mesh needs inspection')
+    # Preserve polygon boundaries, including those on separate eyes and brows.
+    # A tessellation diagonal must never count as a selectable edit edge.
+    result['blend_sha256'] = hashlib.sha256(Path(bpy.data.filepath).read_bytes()).hexdigest()
+    graph = bpy.context.evaluated_depsgraph_get()
+    faces = {o.name: [list(p.vertices) for p in o.evaluated_get(graph).data.polygons]
+             for o in bpy.context.scene.objects if o.type == 'MESH'}
+    output.with_suffix('.topology.json').write_text(json.dumps(
+        dict(blend_sha256=result['blend_sha256'], faces=faces)), encoding='utf8')
     output.write_text(json.dumps(result, indent=2), encoding='utf8')
 
 
